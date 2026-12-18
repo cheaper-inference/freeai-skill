@@ -43,6 +43,18 @@ The [helper](skills/freeai/scripts/delegate.mjs) reads a prompt from standard in
 - **Local preview** is the default. Without flags the helper returns only a byte count and SHA-256 digest. After approval, `--approved <digest>` checks that the prompt is unchanged. Your agent is responsible for classifying the content and getting permission. The helper cannot verify a conversation.
 - **Secrets** must stay out of prompts. The helper catches some common credential formats and limits input to 16 KiB. Always review the excerpt.
 
+## Compare costs for paid models
+
+If your application also uses paid models, install [Reduce AI Costs](https://github.com/cheaper-inference/reduce-ai-costs) separately in the application directory. The audit requires no API key and leaves your provider settings unchanged.
+
+```sh
+npx skills add cheaper-inference/reduce-ai-costs --skill reduce-ai-costs
+```
+
+Start a new agent session and try this prompt.
+
+> Compare my paid API calls with Cheaper Inference rates. Exclude free requests. Show the unit prices where usage is missing and leave my code unchanged.
+
 ## Verify locally
 
 From a checkout with Node.js 22.20+, run `node --test`. Tests use simulated API replies and require no credentials. To preview a synthetic prompt offline, run
