@@ -1,0 +1,42 @@
+name: Verify FreeAI skill
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Test offline with simulated API responses
+        run: node --test
+      - name: Install into a clean project for Codex and Claude Code
+        env:
+          DISABLE_TELEMETRY: '1'
+        run: |
+          set -eu
+          cd "$(mktemp -d)"
+          git init -q
+          source="$GITHUB_WORKSPACE"
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REPOSITORY" = cheaper-inference/freeai-skill ]; then
+            source=cheaper-inference/freeai-skill
+          fi
+          npx --yes skills add "$source" -a codex -a claude-code -y
+          for target in .agents/skills/freeai .claude/skills/freeai; do
+            cmp "$GITHUB_WORKSPACE/skills/freeai/SKILL.md" "$target/SKILL.md"
+            cmp "$GITHUB_WORKSPACE/skills/freeai/scripts/delegate.mjs" "$target/scripts/delegate.mjs"
+            printf 'Test input' | node "$target/scripts/delegate.mjs" | grep 'Local preview only'
+          done
